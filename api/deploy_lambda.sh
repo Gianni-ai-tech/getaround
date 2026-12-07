@@ -37,6 +37,9 @@ aws lambda wait function-updated-v2 --function-name $NOM --region $REGION
 echo "== 5. URL publique"
 aws lambda get-function-url-config --function-name $NOM --region $REGION >/dev/null 2>&1 || \
   aws lambda create-function-url-config --function-name $NOM --auth-type NONE --region $REGION >/dev/null
+# CORS : seul le dashboard (Hugging Face) peut appeler l'API depuis un navigateur (formulaire de prix)
+aws lambda update-function-url-config --function-name $NOM --region $REGION --cors \
+  '{"AllowOrigins":["https://gianni2504-getaround-delay-dashboard.static.hf.space"],"AllowMethods":["GET","POST"],"AllowHeaders":["content-type"],"MaxAge":3600}' >/dev/null
 aws lambda add-permission --function-name $NOM --statement-id url-public --action lambda:InvokeFunctionUrl \
   --principal "*" --function-url-auth-type NONE --region $REGION >/dev/null 2>&1 || true
 aws lambda add-permission --function-name $NOM --statement-id url-invoke --action lambda:InvokeFunction \
