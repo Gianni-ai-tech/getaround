@@ -1,4 +1,5 @@
-"""Dashboard Getaround : quel délai minimum imposer entre deux locations ?"""
+"""Dashboard Getaround : quel délai minimum imposer entre deux locations ? + prix suggéré par l'API."""
+import json
 from pathlib import Path
 
 import pandas as pd
@@ -14,6 +15,28 @@ def kpi(col, label, valeur, note=None):
     col.metric(label, valeur)
     if note:
         col.caption(note)
+
+
+API = "https://2qdi4tfk6gyhjvqzmcomm54soe0ykjah.lambda-url.eu-west-3.on.aws"
+MARQUES = ["Citroën", "Renault", "BMW", "Peugeot", "Audi", "Nissan", "Mitsubishi", "Mercedes", "Volkswagen", "Toyota", "SEAT",
+           "Subaru", "PGO", "Opel", "Ferrari", "Maserati", "Suzuki", "Porsche", "Ford", "KIA Motors", "Alfa Romeo", "Fiat",
+           "Lamborghini", "Lexus", "Honda", "Mazda", "Mini", "Yamaha"]
+CARBURANTS = ["diesel", "petrol", "hybrid_petrol", "electro"]
+COULEURS_VOITURE = ["black", "grey", "blue", "white", "brown", "silver", "red", "beige", "green", "orange"]
+CARROSSERIES = ["estate", "sedan", "suv", "hatchback", "subcompact", "coupe", "convertible", "van"]
+# Les 7 options, dans l'ordre attendu par l'API (GET /features), avec la voiture d'exemple de l'API
+OPTIONS = [("Parking privé", True), ("GPS", True), ("Climatisation", False), ("Boîte automatique", False),
+           ("Getaround Connect", True), ("Régulateur de vitesse", True), ("Pneus hiver", True)]
+
+
+async def prix_api(voiture):
+    """POST /predict sur l'API de prédiction (AWS Lambda) ; renvoie le prix journalier suggéré."""
+    from pyodide.http import pyfetch   # stlite tourne dans Pyodide : requête HTTP faite par le navigateur
+    rep = await pyfetch(f"{API}/predict", method="POST", headers={"Content-Type": "application/json"},
+                        body=json.dumps({"input": [voiture]}))
+    if not rep.ok:
+        raise RuntimeError(f"HTTP {rep.status} : {await rep.string()}")
+    return (await rep.json())["prediction"][0]
 
 
 COULEURS = {"Toutes les voitures": "#1f6f7d", "Connect seulement": "#e07a2f", "Mobile seulement": "#8fb3d9"}
@@ -51,7 +74,8 @@ kpi(k3, "Cas problématiques évités", f"{r['cas résolus']} / {len(connus[conn
 kpi(k4, "Locations bloquées par cas évité", f"{r['locations bloquées'] / r['cas résolus']:.1f}" if r["cas résolus"] else "–",
           "plus c'est bas, plus le seuil est efficace")
 
-ong1, ong2, ong3, ong4 = st.tabs(["Compromis seuil × périmètre", "Retards au retour", "Impact sur le conducteur suivant", "Tableau détaillé"])
+ong1, ong2, ong3, ong4, ong5 = st.tabs(["Compromis seuil × périmètre", "Retards au retour", "Impact sur le conducteur suivant",
+                                        "Tableau détaillé", "Prix suggéré (API)"])
 
 with ong1:
     g1, g2 = st.columns(2)
@@ -105,6 +129,32 @@ with ong4:
     st.dataframe(t.drop(columns=["cas problématiques"]).round(1), use_container_width=True, hide_index=True)
     st.download_button("Télécharger toutes les valeurs (CSV)", c.to_csv(index=False).encode("utf-8"), "getaround_seuils.csv", "text/csv")
 
+with ong5:
+    st.subheader("Prix de location journalier suggéré")
+    st.caption(f"Le formulaire envoie la voiture à l'API de prédiction déployée sur AWS Lambda (POST {API}/predict) "
+               "et affiche le prix suggéré. Documentation de l'API : /docs.")
+    with st.form("prix"):
+        c1, c2, c3 = st.columns(3)
+        marque = c1.selectbox("Marque", MARQUES, index=MARQUES.index("Citroën"))
+        km = c1.number_input("Kilométrage", min_value=0, max_value=1_000_000, value=140_411, step=1_000)
+        puissance = c1.number_input("Puissance (ch)", min_value=0, max_value=500, value=100, step=5)
+        carburant = c2.selectbox("Carburant", CARBURANTS)
+        couleur = c2.selectbox("Couleur", COULEURS_VOITURE)
+        carrosserie = c2.selectbox("Carrosserie", CARROSSERIES, index=CARROSSERIES.index("convertible"))
+        options = [c3.checkbox(nom, value=defaut) for nom, defaut in OPTIONS]
+        envoyer = st.form_submit_button("Estimer le prix", type="primary")
+    voiture = [marque, int(km), int(puissance), carburant, couleur, carrosserie, *options]
+    if envoyer:
+        try:
+            prix = await prix_api(voiture)
+            st.metric("Prix suggéré", f"{prix:.2f} € / jour")
+        except Exception as e:
+            st.error(f"L'API n'a pas répondu ({e}). Elle reste testable dans sa documentation : {API}/docs")
+    with st.expander("Requête envoyée à l'API"):
+        st.code(json.dumps({"input": [voiture]}, ensure_ascii=False), language="json")
+
 st.markdown("---")
 st.markdown("**Recommandation.** Activer le délai sur **toutes les voitures**, avec un seuil de **60 à 90 minutes** : "
-            "67 à 79 % des cas problématiques évités pour 2,0 à 2,9 % du revenu touché. Au-delà de 120 minutes, chaque cas évité coûte de plus en plus de locations.")
+            "67 à 79 % des cas problématiques évités pour 2,0 à 2,9 % du revenu touché. "
+            "Ce revenu touché est une **estimation** : la part des locations terminées qui seraient bloquées, faute de prix dans les données de retard ; "
+            "c'est une borne haute, car un conducteur bloqué peut choisir un autre créneau. Au-delà de 120 minutes, chaque cas évité coûte de plus en plus de locations.")
