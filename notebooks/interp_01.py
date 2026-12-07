@@ -9,9 +9,9 @@ Les conducteurs **Connect sont nettement plus ponctuels** : 43 % en retard contr
 
 "paires": """**Lecture.** Le retard ne pose problème que si la voiture est relouée peu après. 1 841 locations (8,6 %) suivent une autre location de la même voiture à moins de 12 heures ; 279 sont même prévues **bout à bout** (délai de 0 minute).
 
-Parmi les 1 729 paires dont le retard précédent est connu, **218 (12,6 %) sont problématiques** : le conducteur précédent rend la voiture après l'heure de départ prévue du suivant. L'attente médiane est de 26 minutes, et dépasse 80 minutes pour un quart des cas.
+Parmi les 1 729 paires dont le retard précédent est connu, **218 (12,6 %) sont problématiques** : le conducteur précédent rend la voiture après l'heure de départ prévue du suivant. Le retard au-delà du créneau prévu (une attente théorique, pas mesurée) est de 26 minutes en médiane, et dépasse 80 minutes pour un quart des cas.
 
-Effet sur le conducteur suivant : 17,0 % des locations suivantes sont annulées quand il doit attendre, contre 11,2 % sinon (+5,8 points). Les cas problématiques sont deux fois plus fréquents en Mobile (15,9 %) qu'en Connect (8,7 %).""",
+Effet sur le conducteur suivant : 17,0 % des locations suivantes sont annulées dans ces cas, contre 11,2 % sinon (+5,8 points). Les cas problématiques sont deux fois plus fréquents en Mobile (15,9 %) qu'en Connect (8,7 %).""",
 
 "compromis": """**Lecture.** Un seuil bloque toute location prévue moins de *S* minutes après la précédente.
 
