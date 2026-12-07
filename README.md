@@ -7,6 +7,7 @@ Bloc 5 CDSD Jedha – Gianni Murru
 | Livrable | Adresse |
 |---|---|
 | Dashboard (analyse des retards) | https://gianni2504-getaround-delay-dashboard.static.hf.space |
+| Dashboard – formulaire de prix (onglet « Prix suggéré (API) », appelle `POST /predict`) | https://gianni2504-getaround-delay-dashboard.static.hf.space |
 | API de prix – documentation | `https://2qdi4tfk6gyhjvqzmcomm54soe0ykjah.lambda-url.eu-west-3.on.aws/docs` |
 | API de prix – prédiction | `POST https://2qdi4tfk6gyhjvqzmcomm54soe0ykjah.lambda-url.eu-west-3.on.aws/predict` |
 | Code (ce dépôt) | https://github.com/Gianni-ai-tech/getaround |
