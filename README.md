@@ -24,7 +24,7 @@ curl -i -H "Content-Type: application/json" -X POST \
 Question du Product Manager : quel délai minimum imposer entre deux locations d'une même voiture, et sur quel périmètre (toutes les voitures ou Connect seulement) ?
 
 - 57,5 % des locations sont rendues en retard (médiane 9 min) ; Connect est plus ponctuel (43 % contre 61 % en Mobile).
-- 218 des 1 729 locations consécutives sont **problématiques** (le conducteur suivant attend, 26 min en médiane) ; la location suivante est alors annulée dans 17,0 % des cas contre 11,2 %.
+- 218 des 1 729 locations consécutives sont **problématiques** (retard au-delà du créneau prévu, 26 min en médiane : un chevauchement calculé, pas une attente mesurée) ; la location suivante est alors annulée dans 17,0 % des cas contre 11,2 %.
 - **Recommandation : toutes les voitures, 60 à 90 minutes** : 67 à 79 % des cas problématiques évités pour 2,0 à 2,9 % du revenu touché (estimé par le nombre de locations). Connect seul ne peut pas éviter plus de 32 % des cas.
 
 Notebook : `notebooks/01_delay_analysis.ipynb` · calculs partagés avec le dashboard : `dashboard/delay_lib.py`.
