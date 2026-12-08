@@ -31,7 +31,7 @@ connus = paires.dropna(subset=["retard_precedent"])
 
 st.title("Getaround – quel délai minimum entre deux locations ?")
 st.caption("Données Getaround 2017 : 21 310 locations, 8 143 voitures. Les retards qui empêchent le conducteur suivant de partir à l'heure "
-           "génèrent attente et annulations ; un délai minimum les évite, mais bloque aussi des locations.")
+           "génèrent chevauchements et annulations ; un délai minimum les évite, mais bloque aussi des locations.")
 
 with st.sidebar:
     st.header("Paramètres de la fonctionnalité")
@@ -87,9 +87,9 @@ with ong3:
     a, b, cc = st.columns(3)
     kpi(a, "Locations précédées d'une autre à moins de 12 h", f"{len(paires):,}".replace(",", " "), f"{len(paires) / len(loc):.1%} des locations")
     kpi(b, "Cas problématiques", f"{connus.probleme.sum()}", f"{connus.probleme.mean():.1%} des locations consécutives")
-    kpi(cc, "Attente médiane du conducteur suivant", f"{connus[connus.probleme].attente.median():.0f} min")
+    kpi(cc, "Dépassement médian du créneau prévu", f"{connus[connus.probleme].attente.median():.0f} min")
     annul = (connus.groupby("probleme").state.apply(lambda s: (s == "canceled").mean() * 100)
-             .rename({False: "retard absorbé", True: "conducteur suivant attend"}).reset_index())
+             .rename({False: "retard absorbé", True: "chevauchement"}).reset_index())
     fig = px.bar(annul, x="probleme", y="state", text_auto=".1f", color="probleme",
                  color_discrete_sequence=["#8fb3d9", "#b23b35"], title="Taux d'annulation de la location suivante (%)",
                  labels={"probleme": "", "state": "% annulées"})
